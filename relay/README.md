@@ -15,3 +15,13 @@ It uses the EufyLife app's own cloud API, which Eufy doesn't document; the commu
 4. For Claude: claude.ai > Settings > Connectors > Add custom connector, URL `https://weigh-in-relay.<you>.workers.dev/mcp/<RELAY_KEY>`. Treat that URL like a password.
 
 A Bluetooth-only scale reaches Eufy's servers when the EufyLife app syncs, so open EufyLife after weighing if a reading doesn't show up.
+
+## Weekly app backups (optional)
+
+The app sends a copy of its backup to the relay once a week, when you open it, if scale sync is set up. Claude reads it through the same connector (`get_app_backup`).
+
+1. Cloudflare: Storage & Databases > KV > Create namespace, name it `bulk-log-backups`.
+2. The Worker > Settings > Bindings > Add > KV namespace: variable name `BACKUPS`, namespace `bulk-log-backups`.
+3. Paste in the new `worker.js` and deploy.
+
+The relay keeps the latest backup plus one per day for 120 days.

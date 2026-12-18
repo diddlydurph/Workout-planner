@@ -6,3 +6,8 @@ compatibility_date = "2026-11-01"
 TIMEZONE = "Europe/London"
 # Optional: EUFY_PROFILE = "<your scale profile name>"
 # Secrets (set with `npx wrangler secret put NAME` or in the dashboard): EUFY_EMAIL, EUFY_PASSWORD, RELAY_KEY
+
+# Weekly app backups (optional): a KV namespace bound as BACKUPS
+# [[kv_namespaces]]
+# binding = "BACKUPS"
+# id = "<namespace id>"
