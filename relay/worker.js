@@ -111,7 +111,41 @@ const TOOLS = [{
     since: { type: "string", description: "YYYY-MM-DD; default 28 days ago" },
   } },
   annotations: { readOnlyHint: true },
+}, {
+  name: "get_app_backup",
+  description: "The latest weekly backup from the Bulk Log workout app (sent automatically from the phone at most once a week): logged sets per week (keys logs:<week>), the plan, setup notes, program, bodyweight and more. Returns when it was sent and the logs for the most recent weeks.",
+  inputSchema: { type: "object", properties: {
+    weeks: { type: "number", description: "How many most recent logged weeks to include (default 8, 0 = all)" },
+    exercise: { type: "string", description: "Optional: only keep entries whose exercise name contains this text (case-insensitive)" },
+  } },
+  annotations: { readOnlyHint: true },
 }];
+async function latestBackup(env) {
+  if (!env.BACKUPS) throw new Error("No BACKUPS KV binding on the relay yet.");
+  const raw = await env.BACKUPS.get("latest");
+  if (!raw) throw new Error("No backup has been sent yet.");
+  return JSON.parse(raw);
+}
+function trimBackup(b, weeks, exercise) {
+  const data = b.data || {}, out = {};
+  const logKeys = Object.keys(data).filter(k => k.startsWith("logs:")).sort().reverse();
+  const keep = new Set(weeks > 0 ? logKeys.slice(0, weeks) : logKeys);
+  const ex = (exercise || "").toLowerCase();
+  for (const [k, v] of Object.entries(data)) {
+    if (k.startsWith("logs:")) {
+      if (!keep.has(k)) continue;
+      if (!ex || !v || typeof v !== "object") { out[k] = v; continue; }
+      // logs:<week> = { Tuesday: { exercises: [{ name, sets: [...] }], notes }, ... }
+      const days = {};
+      for (const [day, log] of Object.entries(v)) {
+        const exs = (log?.exercises || []).filter(e => String(e?.name || "").toLowerCase().includes(ex));
+        if (exs.length) days[day] = { ...log, exercises: exs };
+      }
+      if (Object.keys(days).length) out[k] = days;
+    } else if (!ex) out[k] = v;
+  }
+  return { exported: b.exported, received: b.received, name: b.name, weeks_total: logKeys.length, data: out };
+}
 function summary(rows) {
   const day = new Map(); rows.forEach(r => { if (r.time < "12:00" && !day.has(r.date)) day.set(r.date, r.kg); });
   const days = [...day.entries()].sort();
@@ -128,10 +162,17 @@ async function mcp(req, env) {
   switch (msg.method) {
     case "initialize":
       return reply({ protocolVersion: msg.params?.protocolVersion || "2025-06-18", capabilities: { tools: {} },
-        serverInfo: { name: "weigh-in-relay", version: "1.0.0" } });
+        serverInfo: { name: "weigh-in-relay", version: "1.1.0" } });
     case "ping": return reply({});
     case "tools/list": return reply({ tools: TOOLS });
     case "tools/call": {
+      if (msg.params?.name === "get_app_backup") {
+        try {
+          const a = msg.params?.arguments || {};
+          const weeks = Number.isFinite(+a.weeks) && a.weeks !== undefined ? Math.max(0, Math.floor(+a.weeks)) : 8;
+          return reply({ content: [{ type: "text", text: JSON.stringify(trimBackup(await latestBackup(env), weeks, a.exercise)) }] });
+        } catch (e) { return reply({ content: [{ type: "text", text: String(e.message || e) }], isError: true }); }
+      }
       if (msg.params?.name !== "get_weigh_ins") return json({ jsonrpc: "2.0", id: msg.id, error: { code: -32602, message: "Unknown tool" } });
       try {
         const since = /^\d{4}-\d{2}-\d{2}$/.test(msg.params?.arguments?.since || "") ? msg.params.arguments.since
@@ -164,6 +205,24 @@ export default {
       if (since && !/^\d{4}-\d{2}-\d{2}$/.test(since)) return json({ error: "since must be YYYY-MM-DD" }, 400, h);
       try { return json({ entries: await weighIns(env, since) }, 200, h); }
       catch (e) { return json({ error: String(e.message || e) }, 502, h); }
+    }
+    if (url.pathname === "/backup") {
+      const h = cors(origin);
+      if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
+      const key = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+      if (!sameKey(key, env.RELAY_KEY)) return json({ error: "Wrong relay key" }, 401, h);
+      if (!env.BACKUPS) return json({ error: "Relay has no BACKUPS storage yet" }, 501, h);
+      if (req.method === "GET") { try { return json(await latestBackup(env), 200, h); } catch (e) { return json({ error: String(e.message || e) }, 404, h); } }
+      if (req.method !== "POST") return json({ error: "Use GET or POST" }, 405, h);
+      const text = await req.text();
+      if (text.length > 20e6) return json({ error: "Backup too large" }, 413, h);
+      let b; try { b = JSON.parse(text); } catch { return json({ error: "Not JSON" }, 400, h); }
+      if (b?.app !== "bulk-log" || typeof b.data !== "object") return json({ error: "Not a Bulk Log backup" }, 400, h);
+      b.received = new Date().toISOString();
+      const body = JSON.stringify(b);
+      await env.BACKUPS.put("latest", body);
+      await env.BACKUPS.put("backup:" + b.received.slice(0, 10), body, { expirationTtl: 60 * 60 * 24 * 120 });
+      return json({ ok: true, received: b.received }, 200, h);
     }
     return json({ ok: true, service: "weigh-in relay" });
   },

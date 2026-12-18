@@ -2111,12 +2111,31 @@ function renderRuns(app){
 // ── Backup: every logged week in one JSON file ───────────────────────────────
 // Personal plan, setup answers, food details, weigh-ins and any training program travel with the logs
 const EXTRA_KEYS=["plan","me","nutrition","program","techs","bodyweight","bwPrefs","myAlts"];
-function exportBackup() {
+function backupJSON() {
   const data={};
   sList("logs:").forEach(k=>{ const v=sGet(k); if(v) data[k]=v; });
   const setup=sGet(SETUP_KEY); if(setup&&Object.keys(setup).length) data[SETUP_KEY]=setup;
   EXTRA_KEYS.forEach(k=>{ const v=sGet(k); if(v) data[k]=v; });
-  const json=JSON.stringify({app:"bulk-log",version:1,exported:new Date().toISOString(),name:ME&&ME.name||"",data});
+  return JSON.stringify({app:"bulk-log",version:1,exported:new Date().toISOString(),name:ME&&ME.name||"",data});
+}
+// Weekly cloud backup: when the scale relay is set up (Progress > Bodyweight), send a copy of the backup
+// to it at most once a week, on opening the app. Claude reads it through the Weigh-ins connector.
+const CLOUD_EVERY=7*864e5;
+async function cloudBackup(force) {
+  const sync=sGet("scaleSync")||{}, st=sGet("cloudBackup")||{};
+  if(!sync.url||!sync.key||!navigator.onLine) return;
+  if(!force&&st.at&&Date.now()-st.at<CLOUD_EVERY) return;
+  try {
+    const r=await fetch(sync.url.replace(/\/+$/,"")+"/backup",{method:"POST",
+      headers:{Authorization:"Bearer "+sync.key,"Content-Type":"application/json"},body:backupJSON()});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error(j.error||("HTTP "+r.status));
+    sSet("cloudBackup",{at:Date.now(),err:""});
+  } catch(e) { sSet("cloudBackup",{at:st.at||0,err:String(e.message||e),tried:Date.now()}); }
+  if(S.view==="history") render();
+}
+function exportBackup() {
+  const json=backupJSON();
   const who=ME&&ME.name?ME.name.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-":"";
   const name=`bulk-log-backup-${who}${new Date().toISOString().split("T")[0]}.json`;
   const file=new File([json],name,{type:"application/json"});
@@ -2215,6 +2234,14 @@ function renderHistory(app){
   content.appendChild(mkT("div","backup-note",lb
     ?`Last backup ${new Date(lb).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}`
     :"No backup yet. Your logs only live on this device."));
+  const cs=sGet("scaleSync")||{}, cb=sGet("cloudBackup")||{};
+  if(cs.url&&cs.key){
+    const when=cb.at?new Date(cb.at).toLocaleDateString("en-GB",{day:"numeric",month:"short"}):"not yet";
+    const note=mkT("div","backup-note",`Weekly cloud backup: last sent ${when}${cb.err?` · last try failed (${cb.err})`:""} · `);
+    const now=mkT("button","link-btn","send now"); now.style.cssText="background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer";
+    now.onclick=()=>{ now.textContent="sending…"; cloudBackup(true); };
+    note.appendChild(now); content.appendChild(note);
+  }
   if(!S.histWeeks.length){
     const e=mk("div","hist-empty");
     e.appendChild(mkT("div","hist-empty-ico","📋"));
@@ -3082,6 +3109,7 @@ function fillFood(out, n) {
 (()=>{ const dl=mk("datalist"); dl.id="exlib"; LIB.forEach(e=>{ const o=mk("option"); o.value=e.n; dl.appendChild(o); }); document.body.appendChild(dl); })();
 
 render();
+setTimeout(()=>cloudBackup(false),3000);
 </script>
 
 <div id="rest-overlay" class="rest-overlay">
