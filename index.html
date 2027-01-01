@@ -258,7 +258,7 @@ let PLAN = {
   Monday:    { type:"run", label:"Rest (office)",       color:"#4A9EBF", icon:"😴", muscles:"Morning mobility · Evening routine" },
   Tuesday:   { type:"gym", label:"Pull",                color:"#C0392B", icon:"💪", muscles:"Mid-back · Traps · Rear delts · Biceps · Intervals at lunch" },
   Wednesday: { type:"gym", label:"Push",                color:"#C0392B", icon:"💪", muscles:"Chest · Delts · Triceps" },
-  Thursday:  { type:"gym", label:"Legs + Home Core",    color:"#C0392B", icon:"🦵", muscles:"Glutes · Quads · Hams · Core · Forearms" },
+  Thursday:  { type:"gym", label:"Legs + Home Core",    color:"#C0392B", icon:"🦵", muscles:"Hip strength · Glutes · Quads · Hams · Core · Forearms" },
   Friday:    { type:"run", label:"Easy Run (optional)", color:"#4A9EBF", icon:"🏃", muscles:"5:45+/km · Office day" },
   Saturday:  { type:"gym", label:"Upper",               color:"#C0392B", icon:"💪", muscles:"After parkrun · Back · Chest · Delts · Arms" },
   Sunday:    { type:"gym", label:"Hips + Legs",         color:"#7D3C98", icon:"🦵", muscles:"Hip strength · Glutes · Quads · Hams · Calves · Slow run later" },
@@ -296,6 +296,10 @@ let DEFS = {
     { name:"Cross-Body Extension",        rl:10, rh:12, rpe:9, s:2, wj:2.3, rest:60,  alts:["Single-Arm Pushdown"], note:"Upper arm raised in front and kept still, which stretches the long head · straighten the arm across the body, then let it bend fully back" },
   ],
   Thursday: [
+    // Hip block first (~10 min, easier to set up at Pure Gym than Tathams): hip control before the hip thrust
+    { name:"Hip Airplane (/side)",        rl:5,  rh:6,  rpe:6, s:2, wj:0,   rest:45,  alts:["90/90 Hip Switch"], note:"Hold a rack with your left hand · stand on one leg, hinge until your chest is near level · slowly turn the pelvis open to the side, then back closed · hips stay high, standing knee soft" },
+    { name:"90/90 Hip Lift-Off (/side)",  rl:5,  rh:8,  rpe:7, s:2, wj:0,   rest:45,  alts:["90/90 Hip Switch"], note:"Sit tall in 90/90 · lift the back knee and foot an inch off the floor, hold 2s, lower slowly · lean back on your hands if needed · strength at the end of the hip's rotation" },
+    { name:"Copenhagen (sec/side)",       rl:30, rh:45, rpe:7, s:2, wj:0,   rest:45,  alts:["Copenhagen (knee)","Hip Adduction"], note:"Right side first, then match the time on the left · from the knee until it's easy, then the full version · Hip Adduction machine while the right shoulder can't take your weight" },
     { name:"Hip Thrust",                  rl:6,  rh:8,  rpe:8, s:3, wj:5,   rest:120, alts:["Machine Hip Thrust","Smith Hip Thrust","DB Glute Bridge"], note:"Glute focus · upper back on the bench edge, chin tucked, ribs down · feet close enough that shins are vertical at the top · squeeze 1s, don't arch to finish" },
     { name:"45° Back Extension",          rl:12, rh:15, rpe:6, s:3, wj:2.5, rest:90,  alts:["Cable Pull-Through"], note:"Glute bias · top of the pad just below the hip bones, off the crest · feet turned out, push into the plate · arms crossed, chin tucked, upper back rounded · lower to a hamstring stretch, squeeze the glutes up to a straight line, don't arch past it · bodyweight and easy for now" },
     { name:"Leg Press (feet high)",       rl:6,  rh:8,  rpe:8, s:3, wj:6.8, rest:150, alts:["Hack Squat","Pendulum Squat"], note:"Feet high and a little wide, push through the heels · lower back flat on the pad · stop just short of lockout" },
@@ -421,10 +425,7 @@ const GYM_DAYS = {
       { name:"Cable Curl",                  rl:10, rh:12, rpe:9, s:2, wj:2.5, rest:60,  alts:["Machine Preacher Curl","Hammer Curl"], note:"EZ bar attachment · link it with the pushdown (🔗) to save time" },
       { name:"Bar Pushdown",                rl:10, rh:12, rpe:9, s:2, wj:2.5, rest:60,  alts:["Rope Pushdown","Cross-Body Extension"], note:"EZ bar attachment" },
     ]},
-    Sunday: { label:"Hips + Legs (Tathams)", muscles:"Hip strength · Tathams kit · Glutes · Quads · Hams · Calves · Slow run later", ex:[
-      { name:"Hip Airplane (/side)",        rl:5,  rh:6,  rpe:6, s:2, wj:0,   rest:45,  alts:["90/90 Hip Switch"], note:"Hold a rack with your left hand · stand on one leg, hinge until your chest is near level · slowly turn the pelvis open to the side, then back closed · hips stay high, standing knee soft" },
-      { name:"90/90 Hip Lift-Off (/side)",  rl:5,  rh:8,  rpe:7, s:2, wj:0,   rest:45,  alts:["90/90 Hip Switch"], note:"Sit tall in 90/90 · lift the back knee and foot an inch off the floor, hold 2s, lower slowly · lean back on your hands if needed" },
-      { name:"Copenhagen (sec/side)",       rl:30, rh:45, rpe:7, s:2, wj:0,   rest:45,  alts:["Copenhagen (knee)","Diverging Adduction"], note:"Right side first, then match the time on the left · Diverging Adduction machine if the shoulder won't take your weight" },
+    Sunday: { label:"Legs (Tathams)", muscles:"Tathams kit · Glutes · Quads · Hams · Calves · Slow run later", ex:[
       { name:"DB Step-Up (/side)",          rl:8,  rh:10, rpe:8, s:3, wj:2,   rest:90,  alts:["Reverse Lunge","DB Split Squat (/side)"], note:"Glute focus · 20\" box · lean slightly forward, drive through the front heel, squeeze at the top · no push off the back foot, pelvis level · left first" },
       { name:"Pendulum Squat",              rl:6,  rh:10, rpe:8, s:3, wj:5,   rest:150, alts:["Hack Squat","Leg Press (feet high)"], note:"Quads and glutes with a deep, supported bottom · shoulder pads: start light and stop if the right shoulder complains · feet mid-platform, a little wide · 2s down, no bounce, stop just short of lockout" },
       { name:"Angled Leg Press (feet high)", rl:8, rh:12, rpe:8, s:2, wj:5,   rest:120, alts:["Leg Press (feet high)","Straight Leg Press","Sissy Squat Machine"], note:"Tathams' leg press, so you're not queuing for Pure Gym's on Thursday · feet high and a little wide, push through the heels · lower back flat on the pad, go as deep as it stays flat · stop just short of lockout" },
