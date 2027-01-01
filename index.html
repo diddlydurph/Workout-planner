@@ -367,6 +367,13 @@ let ALTS = {
   "Machine Shoulder Press":     { rl:10, rh:12, rpe:6, wj:5,   rest:120 },
   // Legs
   "Hack Squat":                 { rl:6,  rh:8,  rpe:8, wj:5,   rest:150 },
+  // Tathams kit (swap options on the weekend days)
+  "Incline Chest Press (handles)": { rl:6, rh:10, rpe:8, wj:2.5, rest:150 },
+  "Fixed Lat Pulldown":         { rl:8,  rh:10, rpe:8, wj:5,   rest:90  },
+  "Seated Row (hammer grip)":   { rl:6,  rh:10, rpe:8, wj:5,   rest:120 },
+  "Seated Row (horizontal grip)": { rl:6, rh:10, rpe:8, wj:5,  rest:120 },
+  "Seated Lateral Raise Machine": { rl:10, rh:15, rpe:9, wj:2.5, rest:60 },
+  "Diverging Adduction":        { rl:10, rh:15, rpe:8, wj:5,   rest:60  },
   "Pendulum Squat":             { rl:6,  rh:8,  rpe:8, wj:5,   rest:150 },
   "Single-Leg Curl":            { rl:8,  rh:10, rpe:9, wj:4.5, rest:60  },
   "Smith Split Squat":          { rl:8,  rh:10, rpe:8, wj:5,   rest:90  },
@@ -397,22 +404,67 @@ let ALTS = {
   "Reverse Wrist Curl":         { rl:15, rh:20, rpe:9, wj:1,   rest:45  },
 };
 
+// Gym versions of a day: same job and about the same sets, built from that gym's kit.
+// Picking the gym at the top of the day switches to its version (until you've logged a set).
+const GYM_DAYS = {
+  Tathams: {
+    Saturday: { label:"Upper (Tathams)", muscles:"After parkrun · Tathams kit · Chest · Back · Delts · Arms", ex:[
+      { name:"Incline Plate-Loaded Press",  rl:6,  rh:10, rpe:8, s:3, wj:2.5, rest:150, alts:["Incline Chest Press (handles)","Diverging Chest Press","Low-Incline Smith Press"], note:"Seated incline, plate-loaded · seat with 2 holes showing (felt good on the shoulder) · handles start level with the upper chest · press without shrugging, 2s down" },
+      { name:"Diverging Single-Arm Pulldown (/side)", rl:8, rh:10, rpe:8, s:3, wj:2.5, rest:90, alts:["Fixed Lat Pulldown","Single-Arm Cable Pulldown"], note:"One arm at a time · reach up into the stretch without shrugging, then drive the elbow down to your back pocket · left first, match the reps on the right · right arm: stop short of the top stretch if the shoulder complains" },
+      { name:"Lying Row",                   rl:6,  rh:10, rpe:8, s:3, wj:2.5, rest:120, alts:["Seated Row (hammer grip)","Seated Row (horizontal grip)","CS Row (elbows wide)"], note:"Chest on the pad · neutral handles first (kinder to the right shoulder), elbows about 45° out · pull to the lower chest, squeeze 1s, lower slowly" },
+      { name:"Diverging Chest Press",       rl:8,  rh:12, rpe:8, s:2, wj:2.5, rest:120, alts:["Incline Chest Press (handles)","Machine Chest Press"], note:"New to try · handles level with mid-chest, elbows 30–45° from your sides · first visit: find a weight for 10 reps at RPE 7 · stop if the front of the shoulder aches" },
+      { name:"Standing Lateral Raise Machine", rl:10, rh:15, rpe:9, s:3, wj:2.5, rest:60, alts:["Seated Lateral Raise Machine","Cable Lateral Raise"], note:"Pads on the outside of the arms, just above the elbows · lead with the elbows, stop at shoulder height · no shrug, 1s at the top" },
+      { name:"Plate-Loaded Chest Fly",      rl:10, rh:15, rpe:9, s:2, wj:2.5, rest:60,  alts:["Pec Deck","Standing Mid Cable Fly"], note:"New to try · slight bend in the elbows · stop short of the deep stretch while the shoulder settles · squeeze 1s in the middle" },
+      { name:"Reverse Pec Deck",            rl:10, rh:15, rpe:9, s:2, wj:5,   rest:60,  alts:["Face Pull","Reverse Cable Fly"] },
+      { name:"Cable Curl",                  rl:10, rh:12, rpe:9, s:2, wj:2.5, rest:60,  alts:["Machine Preacher Curl","Hammer Curl"], note:"EZ bar attachment · link it with the pushdown (🔗) to save time" },
+      { name:"Bar Pushdown",                rl:10, rh:12, rpe:9, s:2, wj:2.5, rest:60,  alts:["Rope Pushdown","Cross-Body Extension"], note:"EZ bar attachment" },
+    ]},
+    Sunday: { label:"Hips + Legs (Tathams)", muscles:"Hip strength · Tathams kit · Glutes · Quads · Hams · Calves · Slow run later", ex:[
+      { name:"Hip Airplane (/side)",        rl:5,  rh:6,  rpe:6, s:2, wj:0,   rest:45,  alts:["90/90 Hip Switch"], note:"Hold a rack with your left hand · stand on one leg, hinge until your chest is near level · slowly turn the pelvis open to the side, then back closed · hips stay high, standing knee soft" },
+      { name:"90/90 Hip Lift-Off (/side)",  rl:5,  rh:8,  rpe:7, s:2, wj:0,   rest:45,  alts:["90/90 Hip Switch"], note:"Sit tall in 90/90 · lift the back knee and foot an inch off the floor, hold 2s, lower slowly · lean back on your hands if needed" },
+      { name:"Copenhagen (sec/side)",       rl:30, rh:45, rpe:7, s:2, wj:0,   rest:45,  alts:["Copenhagen (knee)","Diverging Adduction"], note:"Right side first, then match the time on the left · Diverging Adduction machine if the shoulder won't take your weight" },
+      { name:"DB Step-Up (/side)",          rl:8,  rh:10, rpe:8, s:3, wj:2,   rest:90,  alts:["Reverse Lunge","DB Split Squat (/side)"], note:"Glute focus · 20\" box · lean slightly forward, drive through the front heel, squeeze at the top · no push off the back foot, pelvis level · left first" },
+      { name:"Pendulum Squat",              rl:6,  rh:10, rpe:8, s:3, wj:5,   rest:150, alts:["Hack Squat","Leg Press (feet high)"], note:"Quads and glutes with a deep, supported bottom · shoulder pads: start light and stop if the right shoulder complains · feet mid-platform, a little wide · 2s down, no bounce, stop just short of lockout" },
+      { name:"45° Back Extension",          rl:12, rh:15, rpe:7, s:2, wj:2.5, rest:90,  alts:["Cable Pull-Through"], note:"Hinge ladder step, glute bias · top of the pad just below the hip bones, off the crest · round slightly, squeeze the glutes up to a straight line, don't arch past it" },
+      { name:"Single-Leg Hamstring Curl (/side)", rl:8, rh:12, rpe:9, s:3, wj:2.5, rest:60, alts:["Seated Leg Curl","Lying Leg Curl"], note:"Left first, match the reps on the right · hips pinned, toes pulled up · 2s on the way back" },
+      { name:"Sissy Squat Machine",         rl:10, rh:15, rpe:8, s:2, wj:2.5, rest:60,  alts:["Leg Extension"], note:"Big stretch for the front of the thighs · bodyweight first, add load once 15 clean reps · shins locked in, knees travel forward slowly · stop and use the leg extension if the right knee complains" },
+      { name:"Standing Calf Raise",         rl:8,  rh:12, rpe:9, s:3, wj:5,   rest:60,  alts:["Seated Calf Raise","Calf Raise"], note:"Straight legs for the main calf muscle · pause 2s in the deep stretch at the bottom, 1s at the top" },
+      // If there's time
+      { name:"Farmer's Carry (lengths)",    rl:2,  rh:4,  rpe:8, s:3, wj:0,   rest:90,  alts:["Farmer's Hold (sec)"], note:"If there's time · 25kg max, so add lengths, not weight · then a 10s hold at the end" },
+      { name:"Cable Crunch",                rl:10, rh:12, rpe:9, s:3, wj:2.3, rest:60,  alts:["Machine Crunch"], note:"If there's time" },
+    ]},
+  },
+};
+
 // Targets for any exercise by name: today's plan first, then the alternatives table, then any other day
 function exTargets(name, day) {
   const pick = d => d && { rl:d.rl, rh:d.rh, rpe:d.rpe||8, wj:d.wj, rest:d.rest||90 };
-  const today = (DEFS[day]||[]).find(d=>d.name===name);
+  const today = (defsOf(day)||[]).find(d=>d.name===name);
   if(today) return pick(today);
   if(ALTS[name]) return pick(ALTS[name]);
   for(const d of DAYS){ const m=(DEFS[d]||[]).find(x=>x.name===name); if(m) return pick(m); }
+  for(const m of gymDayExs()) if(m.name===name) return pick(m);
   return null;
 }
 
 // Setup note for an exercise (seat, handles, bench position) from whichever day's plan has it
-function exNote(name) {
+function exNote(name, day) {
+  const own=day&&(defsOf(day)||[]).find(x=>x.name===name&&x.note); if(own) return own.note;
   for(const d of DAYS){ const m=(DEFS[d]||[]).find(x=>x.name===name&&x.note); if(m) return m.note; }
+  if(!MYPLAN){ const m=gymDayExs().find(x=>x.name===name&&x.note); if(m) return m.note; }
   if(MYPLAN&&LIBMAP[name]) return LIBMAP[name].note||"";
   return "";
 }
+// Every exercise in the gym versions of days
+function gymDayExs() { return Object.values(GYM_DAYS).flatMap(g=>Object.values(g).flatMap(v=>v.ex)); }
+// The gym version of a day, if that day is at a gym that has one (the original plan only)
+function gymVar(day, gym) {
+  if(MYPLAN||!PLAN[day]||PLAN[day].type!=="gym") return null;
+  return (GYM_DAYS[gym||sessionGym(S.logs[day],day)]||{})[day]||null;
+}
+function defsOf(day, gym) { const v=gymVar(day,gym); return v?v.ex:DEFS[day]; }
+function planOf(day, gym) { const p=PLAN[day], v=gymVar(day,gym); return v?{ ...p, prog:false, label:v.label, muscles:v.muscles }:p; }
+const hasGymDays=day=>!MYPLAN&&Object.values(GYM_DAYS).some(g=>g[day]);
 
 const YT = q => "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
 // Searches for names that otherwise find the wrong kit (e.g. "CS Row" finds dumbbells on a bench, not the machine)
@@ -485,7 +537,7 @@ const AIMS = [
   [/wrist curl/, "Forearm flexors · wrist curl", "Underside of the forearm"],
   [/reverse curl/, "Brachioradialis and brachialis · palms-down curl", "Top of the forearm and outside of the upper arm"],
   [/hammer/, "Brachialis and brachioradialis · palms-in curl", "Outside of the upper arm and top of the forearm"],
-  [/leg curl|ham curl|glute-ham/, "Hamstrings · bend the knee", "Back of the thighs; point the toes up and don't lift the hips"],
+  [/leg curl|ham curl|hamstring curl|glute-ham/, "Hamstrings · bend the knee", "Back of the thighs; point the toes up and don't lift the hips"],
   [/bayesian|stretch curl|incline.*curl/, "Biceps long head · curl with the arm behind you", "Front of the upper arm, with a big stretch at the bottom"],
   [/preacher|concentration/, "Biceps, especially the stretched bottom half · upper arm fixed", "Lower biceps near the elbow at the bottom; keep the elbow down"],
   [/curl/, "Biceps · elbows still, curl up", "Front of the upper arm; no swinging"],
@@ -1045,13 +1097,13 @@ function trend(name, a, b, ref) {
 }
 function pctTxt(a,b) { if(!b) return ""; const p=Math.round((a-b)/b*100); return p>0?`up ${p}%`:p<0?`down ${-p}%`:"the same"; }
 
-function defaultLog(day) {
-  const defs=DEFS[day];
+function defaultLog(day, gym) {
+  const defs=defsOf(day,gym);
   if(!defs) return {exercises:[{name:"",rl:null,rh:null,rpe:8,wj:2.5,sets:[{w:"",r:"",rpe:""}]}],notes:""};
   const exs=defs.map(d=>({ name:d.name, rl:d.rl, rh:d.rh, rpe:d.rpe||8, wj:d.wj, rest:d.rest||90, sets:Array.from({length:d.s},()=>({w:"",r:"",rpe:""})) }));
   // Same order (and supersets) as last time, so each exercise is done as fresh or tired as before and the comparison is fair.
   // An exercise that's new to the plan stays right after the one it follows in the plan.
-  const prev=lastOrder(day);
+  const prev=lastOrder(day, gym||sessionGym(S.logs[day],day));
   if(prev){
     let k=-1;
     const keyed=defs.map((d,i)=>{
@@ -1065,9 +1117,9 @@ function defaultLog(day) {
   return { exercises:exs, notes:"" };
 }
 // The exercises of the last logged session of this day, in the order they were done
-function lastOrder(day) {
-  const i=DAYS.indexOf(day);
-  const s=sessions().find(x=>x.i===i&&x.wk<WK&&(x.log.exercises||[]).some(e=>(e.sets||[]).some(z=>String(z.r||"").trim())));
+function lastOrder(day, gym) {
+  const i=DAYS.indexOf(day), split=hasGymDays(day); // a day with gym versions only follows the same gym's last session
+  const s=sessions().find(x=>x.i===i&&x.wk<WK&&(!split||(x.log.gym||GYMS[0])===gym)&&(x.log.exercises||[]).some(e=>(e.sets||[]).some(z=>String(z.r||"").trim())));
   return s?s.log.exercises:null;
 }
 
@@ -1098,8 +1150,8 @@ function getLog() {
 function mutLog(fn) {
   const l=JSON.parse(JSON.stringify(getLog()));
   fn(l);
-  if(PLAN[S.day].type==="gym"&&!l.gym) l.gym=sessionGym(l);
-  if(!l.label) l.label=PLAN[S.day].label; // so history keeps the day's name if the plan changes later
+  if(PLAN[S.day].type==="gym"&&!l.gym) l.gym=sessionGym(l,S.day);
+  if(!l.label) l.label=planOf(S.day,l.gym).label; // so history keeps the day's name if the plan changes later
   S.logs={...S.logs,[S.day]:l};
   sSet(`logs:${WK}`,S.logs);
   S.histWeeks=sList("logs:").map(k=>k.replace("logs:","")).filter(k=>k!==WK).sort().reverse();
@@ -1117,7 +1169,13 @@ function notesEl(log, ph) {
 }
 
 // ── Gyms: weights and kit differ, so hints compare like with like ─────────────
-function sessionGym(log) { return (log&&log.gym)||sGet("lastGym")||GYMS[0]; }
+function sessionGym(log, day) {
+  if(log&&log.gym) return log.gym;
+  // Otherwise a day starts at the gym you used for it last time (so Tuesday stays at Pure Gym after a weekend at Tathams)
+  if(day){ const i=DAYS.indexOf(day), s=sessions().find(x=>x.i===i&&x.wk<WK&&x.log.gym); if(s) return s.log.gym; }
+  return sGet("lastGym")||GYMS[0];
+}
+const hasReps=l=>(l.exercises||[]).some(e=>(e.sets||[]).some(z=>String(z.r||"").trim()));
 
 // ── Setup notes: your own seat heights, pins and handles, kept per gym + exercise ──
 const SETUP_KEY="setupNotes";
@@ -1567,7 +1625,7 @@ window.addEventListener('scroll', () => {
 function renderView() {
   const app=document.getElementById("app");
   app.innerHTML="";
-  const p=PLAN[S.day];
+  const p=planOf(S.day);
 
   const hdr=mk("div","header");
   const hdrL=mk("div");
@@ -1666,9 +1724,9 @@ function renderView() {
 }
 
 function workoutText() {
-  const p=PLAN[S.day], log=getLog();
+  const p=planOf(S.day), log=getLog();
   const d=new Date(WK); d.setDate(d.getDate()+DAYS.indexOf(S.day));
-  const lines=[`${d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})} — ${p.label}${log.exercises?" @ "+sessionGym(log):""}`];
+  const lines=[`${d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})} — ${p.label}${log.exercises?" @ "+sessionGym(log,S.day):""}`];
   if(!log.exercises){
     lines.push(`Run: ${log.distance||"—"} km, ${log.duration||"—"} min`);
   } else {
@@ -1708,15 +1766,21 @@ function renderRun(container) {
 
 function renderGym(container, plan) {
   const log=getLog();
-  const dayDefs=DEFS[S.day]||[];
-  const gym=sessionGym(log);
+  const dayDefs=defsOf(S.day)||[];
+  const gym=sessionGym(log,S.day);
 
   if(GYMS.length>1){
     const gp=mk("div","gym-pick");
     gp.appendChild(mkT("span","ex-config-label","Gym"));
     GYMS.forEach(g=>{
       const b=mkT("button","gym-btn"+(g===gym?" gym-btn-on":""),g);
-      b.onclick=()=>{ sSet("lastGym",g); mutLog(l=>l.gym=g); render(); };
+      b.onclick=()=>{
+        sSet("lastGym",g);
+        // Switch to that gym's version of the day, unless sets are already logged
+        mutLog(l=>{ const swap=defsOf(S.day,l.gym||gym)!==defsOf(S.day,g); l.gym=g;
+          if(swap&&!hasReps(l)){ l.exercises=defaultLog(S.day,g).exercises; l.label=planOf(S.day,g).label; } });
+        S.swapIdx=null; render();
+      };
       gp.appendChild(b);
     });
     container.appendChild(gp);
@@ -1767,7 +1831,7 @@ function renderGym(container, plan) {
     if(defEx&&defEx.prog) card.appendChild(progInfoEl(defEx));
     const tech=techOf(ex,defEx);
     card.appendChild(aimBox);
-    const note=exNote(ex.name);
+    const note=exNote(ex.name,S.day);
     if(note) card.appendChild(mkT("div","ex-note",note));
     card.appendChild(setupNoteEl(ex.name,gym));
 
@@ -2649,7 +2713,7 @@ function exSecs(e, done=0) {
 // Program warm-up ~7 min, personal plan ~8, the original plan's Mobility tab warm-ups ~8 (upper) or ~10 (lower)
 const warmSecs=day=>PLAN[day]&&PLAN[day].prog?420:MYPLAN||!/leg|lower/i.test(PLAN[day]&&PLAN[day].label)?480:600;
 function fmtMin(secs) { return `${Math.max(5,Math.round(secs/300)*5)} min`; }
-function dayDef(day, name) { return (DEFS[day]||[]).find(d=>d.name===name||altsOf(d).includes(name)); }
+function dayDef(day, name) { return (defsOf(day)||[]).find(d=>d.name===name||altsOf(d).includes(name)); }
 // Your own substitutes: anything you've used in place of a plan exercise comes back as a swap option for it
 const myAlts=()=>sGet("myAlts")||{};
 function altsOf(d) { return [...(d.alts||[]),...(myAlts()[d.name]||[])].filter((n,i,a)=>n!==d.name&&a.indexOf(n)===i); }
@@ -2693,7 +2757,7 @@ function etaText() {
 function updEta() { const el=document.getElementById("sess-time"); if(el) el.textContent=etaText(); updVol(); }
 // Today so far against last time, by weight lifted (or reps for holds, carries and bodyweight work)
 function updVol() {
-  const l=getLog(), g=sessionGym(l);
+  const l=getLog(), g=sessionGym(l,S.day);
   document.querySelectorAll("[data-vol]").forEach(el=>{
     const ex=(l.exercises||[])[+el.dataset.vol], last=ex&&lastDone(ex.name,g);
     const st=ex&&exStats(ex.sets);
