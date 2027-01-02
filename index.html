@@ -259,7 +259,7 @@ let PLAN = {
   Tuesday:   { type:"gym", label:"Pull",                color:"#C0392B", icon:"💪", muscles:"Mid-back · Traps · Rear delts · Biceps · Intervals at lunch" },
   Wednesday: { type:"gym", label:"Push",                color:"#C0392B", icon:"💪", muscles:"Chest · Delts · Triceps" },
   Thursday:  { type:"gym", label:"Legs + Home Core",    color:"#C0392B", icon:"🦵", muscles:"Hip strength · Glutes · Quads · Hams · Core · Forearms" },
-  Friday:    { type:"run", label:"Easy Run (optional)", color:"#4A9EBF", icon:"🏃", muscles:"5:45+/km · Office day" },
+  Friday:    { type:"gym", label:"KB Mobility Flow",    color:"#16A085", icon:"🔔", muscles:"Bonus Friday (every other week) · Rounds at home, not to failure · Hips · Mid-back · Rotational core", where:"Home", flow:true },
   Saturday:  { type:"gym", label:"Upper",               color:"#C0392B", icon:"💪", muscles:"After parkrun · Back · Chest · Delts · Arms" },
   Sunday:    { type:"gym", label:"Hips + Legs",         color:"#7D3C98", icon:"🦵", muscles:"Hip strength · Glutes · Quads · Hams · Calves · Slow run later" },
 };
@@ -332,6 +332,25 @@ let DEFS = {
     // If there's time
     { name:"Farmer's Carry (lengths)",    rl:2,  rh:4,  rpe:8, s:3, wj:0,   rest:90,  alts:["Farmer's Hold (sec)"], note:"If there's time · 25kg max in the carry area, so add lengths, not weight · then a 10s hold at the end" },
     { name:"Cable Crunch",                rl:10, rh:12, rpe:9, s:3, wj:2.3, rest:60,  alts:["Machine Crunch"], note:"If there's time" },
+  ],
+  // Bonus Friday (every other week): rounds with one or two kettlebells, easy on recovery (RPE 6–7, nothing near failure).
+  // 🔗 links each round: go straight from move to move, rest after the last one, then start the round again. Sets = rounds.
+  Friday: [
+    // Round A · openers (2 rounds)
+    { name:"KB Goblet Squat Pry (sec)",   rl:30, rh:40, rpe:5, s:2, wj:0,   rest:20, ss:true, alts:["Deep Squat Hold (sec)"], note:"Light bell held at the chest · sit into a deep squat, elbows inside the knees · gently push the knees out and shift side to side · heels down, chest up · breathe slowly" },
+    { name:"Open Book (/side)",           rl:5,  rh:6,  rpe:5, s:2, wj:0,   rest:20, ss:true, alts:["Quadruped T-Spine Rotation (/side)"], note:"Lie on your side, knees bent to 90° and stacked · open the top arm across like a book, following the hand with your eyes · knees stay together · pause 2s open · left first" },
+    { name:"KB Halo (/direction)",        rl:5,  rh:6,  rpe:6, s:2, wj:4,   rest:60, alts:["Half-Kneeling KB Halo (/direction)"], note:"Light bell upside down by the horns · circle it close round your head, elbow past the ear · glutes squeezed and ribs down so the lower back doesn't arch · right shoulder: small circles and stop if the front of the shoulder aches" },
+    // Round B · hips and legs (3 rounds)
+    { name:"KB Cossack Squat (/side)",    rl:5,  rh:6,  rpe:6, s:3, wj:4,   rest:20, ss:true, alts:["Goblet Lateral Lunge (/side)","Cossack Squat (bodyweight)"], note:"Side squat · goblet hold, wide stance · sit into one hip, other leg straight with the toes up · heel of the bent leg stays down · only as deep as you can hold the pelvis level (no hitching the right hip) · left first" },
+    { name:"KB Reverse Lunge + Twist (/side)", rl:5, rh:6, rpe:6, s:3, wj:4, rest:20, ss:true, alts:["Reverse Lunge (bodyweight) + Twist"], note:"Bell at the chest · step back into a lunge, then turn the bell over the front thigh and back to the middle · stand up through the front heel · hips stay square, the twist comes from the mid-back" },
+    { name:"KB Around the World (/direction)", rl:6, rh:8, rpe:6, s:3, wj:4, rest:60, alts:["KB Figure 8"], note:"Stand tall, pass the bell hand to hand around your waist · hips and shoulders stay still, the trunk fights the pull · switch direction each round (or half and half)" },
+    // Round C · rotational core (3 rounds)
+    { name:"KB Rotational Swing (/side)", rl:6,  rh:8,  rpe:6, s:3, wj:4,   rest:20, ss:true, alts:["Half-Kneeling KB Chop (/side)","KB Swing (two hands)"], note:"Light bell, one hand · hike it back between the legs, snap the hips to float it up to chest height, turning your chest and the back foot pivoting towards that side · it's a hip snap, not a back lift or an arm raise · flat back · skip it for the chop if the lower back or right crest grumbles" },
+    { name:"Half-Kneeling KB Chop (/side)", rl:6, rh:8, rpe:6, s:3, wj:4, rest:20, ss:true, alts:["Tall-Kneeling KB Chop (/side)"], note:"Inside knee down, bell held at the chest · bring it diagonally from the up-knee shoulder down past the opposite hip and back · hips stay square and still · the right arm stays at or below shoulder height" },
+    { name:"KB Suitcase March (sec/side)", rl:20, rh:30, rpe:6, s:3, wj:4, rest:60, alts:["KB Suitcase Hold (sec/side)"], note:"Bell in one hand by your side · march on the spot, knees to hip height, slow · stand tall, shoulders and hips level (no leaning away or hitching a hip) · left hand first, then right" },
+    // Round D · stretch to finish (1 round)
+    { name:"Half-Kneeling Hip Flexor Stretch (sec/side)", rl:40, rh:60, rpe:4, s:1, wj:0, rest:15, ss:true, alts:["Couch Stretch (sec/side)"], note:"Tuck the tailbone and squeeze the back-leg glute before leaning forward · reach the same-side arm up for more · no arching the lower back" },
+    { name:"Child's Pose Lat Stretch (sec/side)", rl:40, rh:60, rpe:4, s:1, wj:0, rest:15, alts:["Bench Lat Stretch (sec)"], note:"Kneel, sit back to your heels, walk both hands to one side · breathe into the ribs on the stretched side · right side: ease in, no forcing" },
   ],
 };
 
@@ -492,6 +511,13 @@ const VID_Q = {
   "Hip Airplane (/side)":"hip airplane exercise assisted",
   "90/90 Hip Lift-Off (/side)":"90 90 hip lift off",
   "Hip Adduction":"seated hip adduction machine",
+  "KB Goblet Squat Pry (sec)":"goblet squat prying hip mobility",
+  "KB Halo (/direction)":"kettlebell halo",
+  "KB Around the World (/direction)":"kettlebell around the world",
+  "KB Rotational Swing (/side)":"kettlebell rotational swing",
+  "KB Reverse Lunge + Twist (/side)":"reverse lunge with rotation kettlebell",
+  "KB Suitcase March (sec/side)":"kettlebell suitcase march",
+  "Child's Pose Lat Stretch (sec/side)":"child's pose side lat stretch",
 };
 // Form video for an exercise card: a YouTube search on the exercise name
 function exVideo(name) {
@@ -504,6 +530,18 @@ function exVideo(name) {
 // ── Exercise aims: the muscle (or part of it) each exercise is for, and where to feel it ──
 // First match wins, so specific names come before general ones. [pattern, aim, where to feel it]
 const AIMS = [
+  // Friday KB mobility flow
+  [/goblet squat pry|deep squat hold/, "Hips and ankles · opening up the bottom of a squat", "Inner thighs and hips, with the ankles bending"],
+  [/open book|t-spine rotation/, "Mid-back rotation · the ribs turn, the knees don't", "Across the chest and between the shoulder blades"],
+  [/halo/, "Shoulders and trunk · circle the bell without arching", "Shoulders and upper back moving; abs and glutes holding the trunk still"],
+  [/cossack|lateral lunge/, "Adductors and glutes · side squat", "Inner thigh of the straight leg stretching, glute of the bent leg working"],
+  [/lunge \+ twist/, "Front-leg glute with mid-back rotation", "Glute and thigh of the front leg; twist felt in the mid-back, not the lower back"],
+  [/around the world|figure 8/, "Deep core · resist the bell pulling you round", "Abs and obliques bracing, grip working"],
+  [/rotational swing/, "Glutes and obliques · hip snap with a turn", "Glutes snapping the hips through, sides of the trunk turning"],
+  [/chop/, "Obliques · diagonal pull with still hips", "Sides of the trunk; the hips and legs hold still"],
+  [/suitcase march/, "Obliques and hip stabilisers · stay level on one leg with weight on one side", "Side of your trunk opposite the bell and the glute of the standing leg"],
+  [/hip flexor stretch|couch stretch/, "Hip flexors · tuck the pelvis, then lean", "Front of the back-leg hip and thigh"],
+  [/lat stretch/, "Lats · long side of the trunk", "Down the side of your back from the armpit"],
   // Exact exercises in the original plan (and ones talked through)
   [/^cs row \(elbows wide\)$|^15° lying db row/, "Upper back and rear delts · row with the elbows 45–60° out", "Between your shoulder blades and in the back of your shoulders"],
   [/^chest-supported machine row$|^machine row$/, "Upper back and lats · row with the elbows about 30–45° out", "Middle of your back, between the shoulder blades and down the sides"],
@@ -1104,7 +1142,7 @@ function pctTxt(a,b) { if(!b) return ""; const p=Math.round((a-b)/b*100); return
 function defaultLog(day, gym) {
   const defs=defsOf(day,gym);
   if(!defs) return {exercises:[{name:"",rl:null,rh:null,rpe:8,wj:2.5,sets:[{w:"",r:"",rpe:""}]}],notes:""};
-  const exs=defs.map(d=>({ name:d.name, rl:d.rl, rh:d.rh, rpe:d.rpe||8, wj:d.wj, rest:d.rest||90, sets:Array.from({length:d.s},()=>({w:"",r:"",rpe:""})) }));
+  const exs=defs.map(d=>({ name:d.name, rl:d.rl, rh:d.rh, rpe:d.rpe||8, wj:d.wj, rest:d.rest||90, ...(d.ss?{ss:true}:{}), sets:Array.from({length:d.s},()=>({w:"",r:"",rpe:""})) }));
   // Same order (and supersets) as last time, so each exercise is done as fresh or tired as before and the comparison is fair.
   // An exercise that's new to the plan stays right after the one it follows in the plan.
   const prev=lastOrder(day, gym||sessionGym(S.logs[day],day));
@@ -1113,7 +1151,7 @@ function defaultLog(day, gym) {
     const keyed=defs.map((d,i)=>{
       const p=prev.findIndex(e=>e.name===d.name||altsOf(d).includes(e.name));
       k=p>=0?p:k+0.01;
-      if(p>=0&&prev[p].ss) exs[i].ss=true;
+      if(p>=0) exs[i].ss=!!prev[p].ss||undefined;
       return [k,exs[i]];
     });
     return { exercises:keyed.sort((a,b)=>a[0]-b[0]).map(x=>x[1]), notes:"" };
@@ -1175,6 +1213,7 @@ function notesEl(log, ph) {
 // ── Gyms: weights and kit differ, so hints compare like with like ─────────────
 function sessionGym(log, day) {
   if(log&&log.gym) return log.gym;
+  if(day&&!MYPLAN&&PLAN[day]&&PLAN[day].where) return PLAN[day].where; // a day that's always in the same place (Friday's KB flow at home)
   // Otherwise a day starts at the gym you used for it last time (so Tuesday stays at Pure Gym after a weekend at Tathams)
   if(day){ const i=DAYS.indexOf(day), s=sessions().find(x=>x.i===i&&x.wk<WK&&x.log.gym); if(s) return s.log.gym; }
   return sGet("lastGym")||GYMS[0];
@@ -1773,7 +1812,7 @@ function renderGym(container, plan) {
   const dayDefs=defsOf(S.day)||[];
   const gym=sessionGym(log,S.day);
 
-  if(GYMS.length>1){
+  if(GYMS.length>1&&!plan.where){
     const gp=mk("div","gym-pick");
     gp.appendChild(mkT("span","ex-config-label","Gym"));
     GYMS.forEach(g=>{
@@ -1828,8 +1867,9 @@ function renderGym(container, plan) {
     rmBtn.onclick=()=>{ mutLog(l=>l.exercises.splice(ei,1)); S.swapIdx=null; render(); };
     topRow.append(handle,nameInp,vid,rmBtn);
     card.appendChild(topRow);
-    if(ss) card.appendChild(mkT("div","ss-tag",ss.last?`🔗 ${ss.tag} · superset: rest after this, then back to ${ss.first||"the first one"}`
-      :`🔗 ${ss.tag} · superset: no rest, straight on to ${ss.next||"the next exercise"}`));
+    const ssW=plan.flow?"round":"superset"; // the KB flow's linked moves are rounds
+    if(ss) card.appendChild(mkT("div","ss-tag",ss.last?`🔗 ${ss.tag} · ${ssW}: rest after this, then back to ${ss.first||"the first one"}`
+      :`🔗 ${ss.tag} · ${ssW}: no rest, straight on to ${ss.next||"the next exercise"}`));
     // Program sessions: this week's last-set technique, effort and warm-up sets
     const defEx=dayDefs.find(d=>d.name===ex.name||altsOf(d).includes(ex.name));
     if(defEx&&defEx.prog) card.appendChild(progInfoEl(defEx));
@@ -2004,7 +2044,7 @@ function renderGym(container, plan) {
       if(!(defEx&&defEx.prog)&&(ex.name||"").trim()){ const m=sGet("techs")||{}; if(v) m[ex.name.trim()]=v; else delete m[ex.name.trim()]; sSet("techs",m); }
       render();
     };
-    addRow.append(addSet,ts);
+    addRow.append(addSet); if(!plan.flow||tech) addRow.appendChild(ts); // no failure techniques on the easy KB flow
     // Superset with the exercise below, and help on how supersets and the finishers work
     if(ex.ss||ei<log.exercises.length-1){
       const sb=mkT("button","ss-btn"+(ex.ss?" on":""),"🔗"); sb.title=ex.ss?"Unlink from the next exercise":"Superset with the next exercise";
@@ -2715,7 +2755,7 @@ function exSecs(e, done=0) {
   return left*set+(done?left:left-1)*(+e.rest||90)+90+(done?0:(e.wu||0)*60)+(TECH_SECS[e.tech]||0);
 }
 // Program warm-up ~7 min, personal plan ~8, the original plan's Mobility tab warm-ups ~8 (upper) or ~10 (lower)
-const warmSecs=day=>PLAN[day]&&PLAN[day].prog?420:MYPLAN||!/leg|lower/i.test(PLAN[day]&&PLAN[day].label)?480:600;
+const warmSecs=day=>PLAN[day]&&PLAN[day].flow?0:PLAN[day]&&PLAN[day].prog?420:MYPLAN||!/leg|lower/i.test(PLAN[day]&&PLAN[day].label)?480:600;
 function fmtMin(secs) { return `${Math.max(5,Math.round(secs/300)*5)} min`; }
 function dayDef(day, name) { return (defsOf(day)||[]).find(d=>d.name===name||altsOf(d).includes(name)); }
 // Your own substitutes: anything you've used in place of a plan exercise comes back as a swap option for it
@@ -2744,7 +2784,8 @@ function sessionSecs(day, log) {
   let t=0, home=0, started=false;
   (log.exercises||[]).forEach((ex,i,xs)=>{
     const def=dayDef(day,ex.name), sets=ex.sets||[], done=sets.filter(s=>s.r).length;
-    const x=exSecs({ n:sets.length, rl:ex.rl, rh:ex.rh, rest:ex.ss&&xs[i+1]?15:ex.rest, wu:def&&def.prog?rangeMid(def.wu):0, tech:techOf(ex,def) }, done);
+    const flow=PLAN[day]&&PLAN[day].flow; // flow rounds: no setting up between moves
+    const x0=exSecs({ n:sets.length, rl:ex.rl, rh:ex.rh, rest:ex.ss&&xs[i+1]?15:ex.rest, wu:def&&def.prog?rangeMid(def.wu):0, tech:techOf(ex,def) }, done); const x=flow&&x0?Math.max(20,x0-60):x0;
     if(/^home:/i.test(ex.name||"")) home+=x; else { t+=x; if(done) started=true; }
   });
   return { secs:started?t:t+warmSecs(day), home, started };
