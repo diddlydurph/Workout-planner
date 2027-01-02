@@ -174,6 +174,9 @@
   .mob-link { text-decoration: underline; text-decoration-color: #555; text-underline-offset: 3px; }
   .mob-note { font-size: 12px; color: #888; margin-top: 2px; }
   .mob-dose { font-size: 13px; color: #C8C6C0; white-space: nowrap; text-align: right; }
+  .mob-lv { display: flex; gap: 4px; justify-content: flex-end; margin-top: 5px; }
+  .mob-lv-b { font-size: 11px; padding: 3px 7px; border-radius: 6px; border: 1px solid #3A3A42; background: transparent; color: #888; }
+  .mob-lv-b.on { background: #4A9EBF; border-color: #4A9EBF; color: #fff; font-weight: 700; }
   .copy-btn { width: 100%; margin-top: 10px; padding: 12px; border-radius: 10px; background: #1E1E24; border: 1px solid #2A2A30; color: #C8C6C0; font-size: 13px; font-weight: 600; }
 
   /* Setup, people, plan and food */
@@ -589,14 +592,32 @@ function aimEl(name) {
   return d;
 }
 const MOB = [
-  { t:"Morning mobility", w:"Daily at home, first thing · ~8 min · moving, not held to strain", items:[
-    { n:"Supine knee rocks", d:"10/side", u:YT("supine knee rocks lower back mobility") },
-    { n:"Cat-cow", d:"10 slow", u:YT("cat cow exercise form") },
-    { n:"Bird dog", d:"8/side", x:"Hips square, slow", u:YT("bird dog exercise form") },
-    { n:"Thread the needle", d:"8/side", x:"Pain-free range only", u:YT("thread the needle thoracic mobility") },
-    { n:"Side-lying open book", d:"8/side", x:"Back in once the shoulder is cleared (~13 Oct)", u:YT("side lying open book thoracic rotation") },
-    { n:"90/90 hip switch", d:"10 switches", u:YT("90 90 hip switch") },
-    { n:"Half-kneeling hip flexor", d:"30s/side", x:"Tuck the pelvis first, then shift forward", u:"https://www.youtube.com/shorts/WcF36BWCESI" },
+  { t:"Morning mobility", lv:true, w:"Daily at home, first thing · ~10 min · floor to wall in one flow · tap L1–L3 to set each move's level", items:[
+    { n:"Cat-cow and rock-back", a:"Lower back", u:YT("segmental cat cow quadruped rock back"), L:[
+      { d:"8 slow breaths", x:"Cat-cow, mid-range only. No hard rounding this early" },
+      { d:"6 + 6", x:"Segmental cat-cow (one section at a time, tail first), then rock-backs with a flat back" },
+      { d:"5 + 3 each way/side", x:"Segmental cat-cow, then hip circles on all fours" } ] },
+    { n:"Thread the needle", a:"Upper back", u:YT("thread the needle thoracic rotation"), L:[
+      { d:"6/side", x:"Reach under, then open to the ceiling, eyes follow the hand" },
+      { d:"8/side", x:"Hand behind head, elbow leads the turn" },
+      { d:"8/side", x:"Hips sat back on heels, hand behind head, 2s hold at the top" } ] },
+    { n:"Sofa lat stretch", a:"Lats, overhead", u:YT("kneeling bench lat stretch prayer"), L:[
+      { d:"2×30s", x:"Elbows on the cushion, palms together, sit hips back, ribs down" },
+      { d:"2×40s", x:"Holding a broom handle palms up, elbows bent, hands drift behind the head" },
+      { d:"2 rounds", x:"30s, press elbows into the cushion ~30% for 10s, relax and sink 20s" } ] },
+    { n:"90/90 switch", a:"Hip rotation", u:YT("90 90 hip switch"), L:[
+      { d:"8 switches", x:"Hands behind you, slow" },
+      { d:"8 switches", x:"Hands free, chest tall, 2 breaths over the front shin each side" },
+      { d:"6 switches", x:"Hands free, lift the back knee 2–3 cm for 3×3s each side. No pelvic hitch" } ] },
+    { n:"Half-kneeling hip flexor", a:"Hip front, lower back, lats", u:"https://www.youtube.com/shorts/WcF36BWCESI", L:[
+      { d:"30s/side", x:"Tuck the pelvis, squeeze the back glute, then shift forward" },
+      { d:"40s/side", x:"Add the same-side arm reaching up and slightly over" },
+      { d:"45s/side", x:"Couch stretch (back foot on the sofa), same tuck and reach. Back to L2 if the crest grumbles" } ] },
+    { n:"Wall overhead", a:"Shoulders", u:YT("wall slides shoulder mobility"), L:[
+      { d:"8 slow", x:"Wall slides: forearms on the wall, slide up into a Y, ribs down" },
+      { d:"8 × 2s", x:"Back to the wall, heels 15 cm out, lower back flat, straight arms up to thumbs on the wall" },
+      { d:"8 × 2s", x:"Wall slide, then lift both hands 2–3 cm off the wall at the top" } ] },
+    { n:"Rules", d:"", x:"Move a level up after 2+ weeks when it's easy and pain-free; drop back a week if it hurts over 3/10. No front-of-shoulder pinch: narrow the elbows. Check-ins: Sun 31 Jan, 28 Feb, 28 Mar (thumb-to-wall gap, thigh flat at bed edge, hands-free 90/90s, waking stiffness)" },
   ]},
   { t:"Upper warm-up", w:"Gym · Tue, Wed, Sat · ~8 min", items:[
     { n:"Bike, easy", d:"5 min", x:"RPE 3" },
@@ -660,7 +681,9 @@ function renderMobility(app){
     const card=mk("div","ex-card");
     card.appendChild(mkT("div","mob-sec-t",sec.t));
     card.appendChild(mkT("div","mob-sec-w",sec.w));
+    const lvs=sec.lv?(sGet("mornLv")||{}):null;
     sec.items.forEach(it=>{
+      if(it.L){ const i=Math.min(2,Math.max(0,lvs[it.n]|0)); it={...it,d:it.L[i].d,x:it.a+" · "+it.L[i].x,_i:i}; }
       const row=mk("div","mob-row"), left=mk("div","mob-left");
       let nm;
       if(it.u){ nm=mk("a","mob-link"); nm.href=it.u; nm.target="_blank"; nm.rel="noopener"; nm.textContent=it.n+" ▶"; }
@@ -668,7 +691,14 @@ function renderMobility(app){
       left.appendChild(nm);
       if(it.x) left.appendChild(mkT("div","mob-note",it.x));
       row.appendChild(left);
-      if(it.d) row.appendChild(mkT("div","mob-dose",it.d));
+      if(it._i!=null){
+        const right=mk("div","mob-dose"); right.appendChild(mkT("div","",it.d));
+        const pick=mk("div","mob-lv");
+        [0,1,2].forEach(k=>{ const b=mkT("button","mob-lv-b"+(k===it._i?" on":""),"L"+(k+1));
+          b.onclick=()=>{ const o=sGet("mornLv")||{}; o[it.n]=k; sSet("mornLv",o); render(); };
+          pick.appendChild(b); });
+        right.appendChild(pick); row.appendChild(right);
+      } else if(it.d) row.appendChild(mkT("div","mob-dose",it.d));
       card.appendChild(row);
     });
     content.appendChild(card);
